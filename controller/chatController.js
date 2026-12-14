@@ -11,7 +11,8 @@ async function getMessages(req, res) {
     if (!/^[a-zA-Z0-9_-]{1,40}$/.test(room)) {
       return res.status(400).json({ error: 'Sala inválida' });
     }
-    const result = await chatModel.getMessages(room);
+    const before = req.query.before ? new Date(String(req.query.before)) : null;
+    const result = await chatModel.getMessages(room, { limit: req.query.limit, before: before && !Number.isNaN(before.getTime()) ? before : null });
     return res.status(200).json(result);
   } catch (error) {
     console.log(error);

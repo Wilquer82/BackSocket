@@ -115,6 +115,17 @@ app.delete('/rooms/:slug', authenticate, async (req, res) => {
   return res.json({ ok: true });
 });
 
+// Arquivamento diário: o dono da sala apaga mensagens anteriores a uma data
+// depois que as Muses participantes arquivaram o dia na própria memória.
+app.delete('/rooms/:slug/messages', authenticate, async (req, res) => {
+  const room = await roomModel.findRoom(req.params.slug);
+  if (!room || room.ownerId !== req.user.userId) return res.status(403).json({ error: 'Apenas o dono pode arquivar a sala' });
+  const before = new Date(String(req.body.before || ''));
+  if (Number.isNaN(before.getTime())) return res.status(400).json({ error: 'Data de corte inválida' });
+  const result = await chatModel.deleteMessagesBefore(req.params.slug, before);
+  return res.json({ ok: true, deleted: result.deletedCount });
+});
+
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`Porta ${PORT}`);
 });

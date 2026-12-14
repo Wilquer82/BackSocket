@@ -8,9 +8,17 @@ const saveMessage = async (room, nickName, ciphertext, iv, time) => {
   return newMessage;
 };
 
-const getMessages = async (room) => {
+const getMessages = async (room, { limit = 30, before = null } = {}) => {
   const db = await connection();
-  return db.collection('Chat').find({ room }).sort({ createdAt: -1 }).limit(30).toArray();
+  const query = { room };
+  if (before) query.createdAt = { $lt: before };
+  const safeLimit = Math.min(Math.max(parseInt(limit, 10) || 30, 1), 200);
+  return db.collection('Chat').find(query).sort({ createdAt: -1 }).limit(safeLimit).toArray();
+};
+
+const deleteMessagesBefore = async (room, before) => {
+  const db = await connection();
+  return db.collection('Chat').deleteMany({ room, createdAt: { $lt: before } });
 };
 
 const deleteMessages = async (room) => {
@@ -22,4 +30,5 @@ module.exports = {
   saveMessage,
   getMessages,
   deleteMessages,
+  deleteMessagesBefore,
 };
