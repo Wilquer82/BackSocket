@@ -36,7 +36,7 @@ const options = {
     callback(new Error('Origin not allowed by CORS'));
   },
   methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Api-Key'],
   credentials: true,
   optionsSuccessStatus: 204,
 };
@@ -53,6 +53,7 @@ const io = require('socket.io')(server, {
 });
 
 require('./sockets/chat')(io);
+require('./museApi').registerMuseApi(app, io);
 connection().then((db) => Promise.all([
   db.collection('users').createIndex({ nickName: 1 }, { unique: true }),
   db.collection('rooms').createIndex({ slug: 1 }, { unique: true }),

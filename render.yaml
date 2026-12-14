@@ -17,4 +17,9 @@ services:
       - key: GHOST_ADMIN_SECRET
         generateValue: true
       - key: CORS_ORIGIN
+        sync: false      - key: MUSE_ROOM
+        sync: false
+      - key: MUSE_ROOM_PASSWORD
+        sync: false
+      - key: MUSE_KEYS
         sync: false
